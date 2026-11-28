@@ -34,8 +34,9 @@ e.g. `BENGKULU 01 - Rp10.409.000 - total 4 kursi`, and the dapil table gets a
 *Kursi* column next to the votes ranking (so the 5th party by votes can show 0).
 In the combined tab the title says `total 4 kursi` when 2019 and 2024 agree and
 `total 4 kursi (2019) & 5 kursi (2024)` when they differ, and the table adds
-*Kursi 2024*, *Kursi 2019* and *Selisih Kursi* (▲/▼ = won more/fewer seats in
-2024). A dapil whose 2019 votes are missing from the data still shows its 2019
+*Kursi 2019*, *Kursi 2024* and *Selisih Kursi* (▲/▼ = won more/fewer seats in
+2024). In the combined tab's tables the 2019 columns are on the left and the
+2024 columns on the right, then the differences; rows stay the top 5 by 2024 votes. A dapil whose 2019 votes are missing from the data still shows its 2019
 seats, party by party. Kab/kota and kecamatan cards have no seat data. Papua and
 Papua Barat were one dapil each in 2019 (the provinces before the 2022 split), so
 their 2019 seats are not like for like with the smaller 2024 dapil - the card says so.

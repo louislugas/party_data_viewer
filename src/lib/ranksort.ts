@@ -42,12 +42,12 @@ export function sortOptionsFor(mode: "2019" | "2024" | "both"): SortOption[] {
 	if (mode === "both") {
 		return [
 			CODE,
-			{ key: "votes24", label: "Jumlah suara 2024", needsParty: true },
 			{ key: "votes19", label: "Jumlah suara 2019", needsParty: true },
-			{ key: "rank24", label: "Peringkat 2024", needsParty: true },
+			{ key: "votes24", label: "Jumlah suara 2024", needsParty: true },
 			{ key: "rank19", label: "Peringkat 2019", needsParty: true },
-			{ key: "exp24", label: "Pengeluaran per kapita 2024", needsParty: false },
+			{ key: "rank24", label: "Peringkat 2024", needsParty: true },
 			{ key: "exp19", label: "Pengeluaran per kapita 2019", needsParty: false },
+			{ key: "exp24", label: "Pengeluaran per kapita 2024", needsParty: false },
 			...change,
 		];
 	}

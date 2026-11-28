@@ -282,12 +282,18 @@
 	const infoText = $derived.by(() => {
 		if (!plan) return "Pilih dapil untuk menampilkan peringkat partai 2019 dibanding 2024.";
 		const hint = partyName ? "" : " Pilih partai untuk melihat grafik panah dan peringkatnya.";
-		return `${plan.label}: ${plan.kabs.length} kota/kabupaten, ${plan.nKec} kecamatan; top ${TOP_N} partai (menurut suara 2024) per wilayah, persen dari total suara partai di wilayah itu. ▲ = naik peringkat.${hint}`;
+		return `${plan.label}: ${plan.kabs.length} kota/kabupaten, ${plan.nKec} kecamatan; top ${TOP_N} partai (diurutkan menurut suara 2024) per wilayah, 2019 di kiri dan 2024 di kanan, persen dari total suara partai di wilayah itu. ▲ = naik peringkat.${hint}`;
 	});
 
 	// ---- copy -----------------------------------------------------------
-	const HEADER = ["Peringkat 2024", "Partai", "Suara 2024", "% 2024", "Peringkat 2019", "Suara 2019", "% 2019", "Selisih Suara", "% Perubahan", "Selisih Peringkat"];
-	const SEAT_HEADER = ["Kursi 2024", "Kursi 2019", "Selisih Kursi"];
+	// Column order everywhere (screen and copy): party, then 2019 on the left, 2024
+	// on the right, then the differences. The seat columns exist on dapil tables only.
+	const headerFor = (withSeats: boolean) => [
+		"Partai",
+		"Peringkat 2019", "Suara 2019", "% 2019", ...(withSeats ? ["Kursi 2019"] : []),
+		"Peringkat 2024", "Suara 2024", "% 2024", ...(withSeats ? ["Kursi 2024"] : []),
+		"Selisih Suara", "% Perubahan", "Selisih Peringkat", ...(withSeats ? ["Selisih Kursi"] : []),
+	];
 	const hasSeats = (t: CmpTable) => t.seats19 !== null || t.seats24 !== null;
 	const seatRaw = (v: number | null | "NC") => (v === null ? "" : v);
 	const seatCell = (v: number | null | "NC") => (v === null ? "-" : v);
@@ -301,12 +307,22 @@
 		if (t.missing) return tsv([[title], ["Data suara tidak tersedia"]]);
 		const d = computeDelta(t.total19, t.total24);
 		const withSeats = hasSeats(t);
-		const seatTotals = withSeats ? [t.seats24?.total ?? "", t.seats19?.total ?? "", t.seats19 && t.seats24 ? signed(t.seats24.total - t.seats19.total) : ""] : [];
+		const seatDiff = t.seats19 && t.seats24 ? signed(t.seats24.total - t.seats19.total) : "";
 		return tsv([
 			[title],
-			withSeats ? [...HEADER, ...SEAT_HEADER] : HEADER,
-			...t.rows.map((r) => [r.rank24 ?? "", r.name, cellRaw(r.votes24), pctRaw(r.pct24), r.rank19 ?? "", cellRaw(r.votes19), pctRaw(r.pct19), cellDelta(r.dVotes), changeRaw(r.dPct), r.dRank === null ? "" : signed(r.dRank), ...(withSeats ? [seatRaw(r.seat24), seatRaw(r.seat19), r.dSeat === null ? "" : signed(r.dSeat)] : [])]),
-			["", "Total suara", t.total24 === null ? "" : Math.trunc(t.total24), t.total24 === null ? "" : "100.00%", "", t.total19 === null ? "" : Math.trunc(t.total19), t.total19 === null ? "" : "100.00%", cellDelta(d.delta), changeRaw(d.pct), "", ...seatTotals],
+			headerFor(withSeats),
+			...t.rows.map((r) => [
+				r.name,
+				r.rank19 ?? "", cellRaw(r.votes19), pctRaw(r.pct19), ...(withSeats ? [seatRaw(r.seat19)] : []),
+				r.rank24 ?? "", cellRaw(r.votes24), pctRaw(r.pct24), ...(withSeats ? [seatRaw(r.seat24)] : []),
+				cellDelta(r.dVotes), changeRaw(r.dPct), r.dRank === null ? "" : signed(r.dRank), ...(withSeats ? [r.dSeat === null ? "" : signed(r.dSeat)] : []),
+			]),
+			[
+				"Total suara",
+				"", t.total19 === null ? "" : Math.trunc(t.total19), t.total19 === null ? "" : "100.00%", ...(withSeats ? [t.seats19?.total ?? ""] : []),
+				"", t.total24 === null ? "" : Math.trunc(t.total24), t.total24 === null ? "" : "100.00%", ...(withSeats ? [t.seats24?.total ?? ""] : []),
+				cellDelta(d.delta), changeRaw(d.pct), "", ...(withSeats ? [seatDiff] : []),
+			],
 		]);
 	}
 
@@ -321,7 +337,8 @@
 		]);
 	}
 
-	const LONG_COLUMNS = ["level", "wilayah", "dapil", "kota_kabupaten", "kecamatan", "kode", "partai", "peringkat_2024", "suara_2024", "persen_2024", "peringkat_2019", "suara_2019", "persen_2019", "selisih_suara", "persen_perubahan", "selisih_peringkat", "total_2019", "total_2024", "pengeluaran_per_kapita_2019_rp", "pengeluaran_per_kapita_2024_rp", "kursi_2024", "kursi_2019", "selisih_kursi", "total_kursi_2019", "total_kursi_2024"];
+	// same order as the screen: 2019 first, then 2024, then the differences, then region totals
+	const LONG_COLUMNS = ["level", "wilayah", "dapil", "kota_kabupaten", "kecamatan", "kode", "partai", "peringkat_2019", "suara_2019", "persen_2019", "kursi_2019", "peringkat_2024", "suara_2024", "persen_2024", "kursi_2024", "selisih_suara", "persen_perubahan", "selisih_peringkat", "selisih_kursi", "total_2019", "total_2024", "pengeluaran_per_kapita_2019_rp", "pengeluaran_per_kapita_2024_rp", "total_kursi_2019", "total_kursi_2024"];
 
 	function longRows(): (string | number)[][] {
 		const out: (string | number)[][] = [];
@@ -330,9 +347,17 @@
 			const head = [t.level, t.path.join(SEP), ...path, t.code];
 			const rp = [t.exp19 === null ? "" : toRupiah(t.exp19), t.exp24 === null ? "" : toRupiah(t.exp24)];
 			const tot = [t.seats19?.total ?? "", t.seats24?.total ?? ""];
-			if (t.missing) out.push([...head, "", "", "", "", "", "", "", "", "", "", "", "", ...rp, "", "", "", ...tot]);
+			if (t.missing) out.push([...head, ...Array(15).fill(""), ...rp, ...tot]);
+			const ws = hasSeats(t);
 			for (const r of t.rows)
-				out.push([...head, r.name, r.rank24 ?? "", cellRaw(r.votes24), pctRaw(r.pct24), r.rank19 ?? "", cellRaw(r.votes19), pctRaw(r.pct19), cellDelta(r.dVotes), changeRaw(r.dPct), r.dRank === null ? "" : signed(r.dRank), t.total19 === null ? "" : Math.trunc(t.total19), t.total24 === null ? "" : Math.trunc(t.total24), ...rp, ...(hasSeats(t) ? [seatRaw(r.seat24), seatRaw(r.seat19), r.dSeat === null ? "" : signed(r.dSeat)] : ["", "", ""]), ...tot]);
+				out.push([
+					...head, r.name,
+					r.rank19 ?? "", cellRaw(r.votes19), pctRaw(r.pct19), ws ? seatRaw(r.seat19) : "",
+					r.rank24 ?? "", cellRaw(r.votes24), pctRaw(r.pct24), ws ? seatRaw(r.seat24) : "",
+					cellDelta(r.dVotes), changeRaw(r.dPct), r.dRank === null ? "" : signed(r.dRank), ws && r.dSeat !== null ? signed(r.dSeat) : "",
+					t.total19 === null ? "" : Math.trunc(t.total19), t.total24 === null ? "" : Math.trunc(t.total24),
+					...rp, ...tot,
+				]);
 		}
 		return out;
 	}
@@ -367,21 +392,19 @@
 			<table class="rank-table">
 				<thead>
 					<tr>
-						<th class="c">Peringkat 2024</th>
 						<th class="party">Partai</th>
-						<th class="num">Suara 2024</th>
-						<th class="num">% 2024</th>
 						<th class="c grp-start">Peringkat 2019</th>
 						<th class="num">Suara 2019</th>
 						<th class="num">% 2019</th>
+						{#if hasSeats(t)}<th class="num">Kursi 2019</th>{/if}
+						<th class="c grp-start">Peringkat 2024</th>
+						<th class="num">Suara 2024</th>
+						<th class="num">% 2024</th>
+						{#if hasSeats(t)}<th class="num">Kursi 2024</th>{/if}
 						<th class="num grp-start">Selisih Suara</th>
 						<th class="num">% Perubahan</th>
 						<th class="c">Selisih Peringkat</th>
-						{#if hasSeats(t)}
-							<th class="num grp-start">Kursi 2024</th>
-							<th class="num">Kursi 2019</th>
-							<th class="c">Selisih Kursi</th>
-						{/if}
+						{#if hasSeats(t)}<th class="c">Selisih Kursi</th>{/if}
 					</tr>
 				</thead>
 				<tbody>
@@ -390,21 +413,19 @@
 							<tr class="gap"><td colspan={hasSeats(t) ? 13 : 10}>⋯</td></tr>
 						{/if}
 						<tr class:sel={r.name === partyName}>
-							<td class="c">{r.rank24 ?? (r.votes24 === "NC" ? "NC" : "-")}</td>
 							<td class="party">{r.name}</td>
-							<td class="num">{fmtCell(r.votes24)}</td>
-							<td class="num">{pctText(r.pct24)}</td>
 							<td class="c grp-start">{r.rank19 ?? (r.votes19 === "NC" ? "NC" : "-")}</td>
 							<td class="num">{fmtCell(r.votes19)}</td>
 							<td class="num">{pctText(r.pct19)}</td>
+							{#if hasSeats(t)}<td class="num">{seatCell(r.seat19)}</td>{/if}
+							<td class="c grp-start">{r.rank24 ?? (r.votes24 === "NC" ? "NC" : "-")}</td>
+							<td class="num">{fmtCell(r.votes24)}</td>
+							<td class="num">{pctText(r.pct24)}</td>
+							{#if hasSeats(t)}<td class="num">{seatCell(r.seat24)}</td>{/if}
 							<td class="num grp-start {changeClass(r.dVotes)}">{r.dVotes === null ? "-" : fmtCell(r.dVotes)}</td>
 							<td class="num {changeClass(r.dPct)}">{fmtPct(r.dPct)}</td>
 							<td class="c {moveClass(r.dRank)}">{rankMove(r.dRank)}</td>
-							{#if hasSeats(t)}
-								<td class="num grp-start">{seatCell(r.seat24)}</td>
-								<td class="num">{seatCell(r.seat19)}</td>
-								<td class="c {moveClass(r.dSeat)}">{rankMove(r.dSeat)}</td>
-							{/if}
+							{#if hasSeats(t)}<td class="c {moveClass(r.dSeat)}">{rankMove(r.dSeat)}</td>{/if}
 						</tr>
 					{/each}
 				</tbody>
