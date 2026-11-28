@@ -10,7 +10,7 @@
 	import SummaryPanel from "../components/SummaryPanel.svelte";
 	import ValidationLog from "../components/ValidationLog.svelte";
 	import { drillInto, missingSelectionMessage, type Selection } from "../levelNav";
-	import { saveCsv } from "../api";
+	import { copyTsv, tableToTsv } from "../copy";
 	import { untrack } from "svelte";
 	import { showSidebar, showSummaryPanel, showValidationLog } from "../stores/appStore";
 
@@ -128,27 +128,16 @@
 		selectedKey = null;
 	}
 
-	// Raw numeric values, not the comma-formatted display strings - matches
-	// `export_df.to_csv(path, index=False)` writing current_df's actual
-	// numbers (and never includes a TOTAL row: current_df is set from
-	// build_view()'s result *before* _render() appends one to the tree).
-	async function exportCsv() {
-		if (!viewResult || !sortedRows.length) return;
-		const headers = columns.map((c) => c.label);
-		const dataRows: (string | number | null)[][] = sortedRows.map((row) => {
-			const cells: (string | number | null)[] = [row.code, row.name, ...row.values];
-			if (store.showTpsColumn) cells.push(row.tps ?? 0);
-			if (store.showTotalColumn) cells.push(row.total);
-			cells.push(row.status);
-			return cells;
-		});
-		await saveCsv(headers, dataRows, `dpr_ri_export_${yearKey}.csv`);
+	// "Salin tabel": the table as shown (incl. the TOTAL row), as tab-separated text
+	// - numbers without thousands commas - that pastes into Excel/Sheets as cells.
+	function copyTable() {
+		if (rows.length) copyTsv(tableToTsv(columns, rows), `Tabel ${store.label}`);
 	}
 </script>
 
 <div class="tab-body">
 	<LevelControls {hierarchy} bind:selection>
-		<button onclick={exportCsv}>Ekspor CSV...</button>
+		<button onclick={copyTable} disabled={!rows.length}>Salin tabel</button>
 	</LevelControls>
 	<div class="info-line">{infoText}</div>
 	<div class="body-split">

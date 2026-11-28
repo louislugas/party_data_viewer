@@ -16,13 +16,13 @@
 	// dot (now on the right) and the percentage stays on the right-hand label.
 	import { computeDelta, fmtCell, fmtPct, isNumber, type ArrowEntry } from "../../../shared/view";
 
-	let { entries }: { entries: ArrowEntry[] } = $props();
+	let { entries, maxHeight = 208 }: { entries: ArrowEntry[]; maxHeight?: number } = $props();
 
 	const ROW_H = 26;
-	const NAME_W = 76;
+	const NAME_W = 102; // wide enough for ~14 UPPERCASE characters (region names are upper case)
 	const LEFT_MARGIN = 48; // room for the left value label (browser digits are wider than Tk's)
 	const RIGHT_MARGIN = 92;
-	const NAME_MAX_CHARS = 13; // ~NAME_W px at 11px Segoe UI; longer names are cut with an ellipsis (full name in the tooltip)
+	const NAME_MAX_CHARS = 14; // longer names are cut with an ellipsis (the full name is in the tooltip)
 
 	// Measured width of the container. Measured by hand (not bind:clientWidth)
 	// because this component is mounted while its tab is display:none, where
@@ -94,7 +94,7 @@
 	const shortName = (n: string) => (n.length > NAME_MAX_CHARS ? n.slice(0, NAME_MAX_CHARS - 1) + "…" : n);
 </script>
 
-<div class="arrow-wrap" bind:this={wrap}>
+<div class="arrow-wrap" bind:this={wrap} style:max-height="{maxHeight}px">
 	{#if !entries.length}
 		<p class="arrow-empty">Tidak ada data daerah di bawahnya.</p>
 	{:else}
@@ -132,7 +132,7 @@
 	.arrow-wrap {
 		flex: none;
 		margin: 0 6px;
-		max-height: 208px; /* 8 rows, like the desktop canvas - scrolls beyond that */
+		/* max-height (default 208px = 8 rows, like the desktop canvas) is set inline; scrolls beyond that */
 		overflow-y: auto;
 		overflow-x: hidden;
 		background: var(--chart-bg);

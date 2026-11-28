@@ -1,12 +1,14 @@
 <script lang="ts">
 	// Root tab shell - port of App (dpr_ri_viewer.py): a loading screen while the
-	// data downloads, then seven tabs. Sidebar visibility (Tampilkan Sidebar /
+	// data downloads, then nine tabs (the desktop app's six + the ranking tabs). Sidebar visibility (Tampilkan Sidebar /
 	// Ringkasan Daerah Terpilih / Log Validasi Data) lives in the "Tampilan"
 	// menu - the web equivalent of the desktop View menu - see appStore.ts.
 	import { loadAppData } from "$lib/api";
+	import { onSheetCopy, toast } from "$lib/copy";
 	import { showSidebar, showSummaryPanel, showValidationLog } from "$lib/stores/appStore";
 	import AdminAnalysisView from "$lib/views/AdminAnalysisView.svelte";
 	import PartyAnalysisView from "$lib/views/PartyAnalysisView.svelte";
+	import RankCompareView from "$lib/views/RankCompareView.svelte";
 	import RankingView from "$lib/views/RankingView.svelte";
 	import YearView from "$lib/views/YearView.svelte";
 	import type { AppDataBundle } from "../../shared/types";
@@ -27,6 +29,8 @@
 		"Data Admin Pileg 2024",
 		"Analisa Partai",
 		"Analisa Data Admin",
+		"Analisis Ranking Partai 2019",
+		"Analisis Ranking Partai 2024",
 		"Analisis Ranking Partai",
 	];
 
@@ -46,6 +50,8 @@
 </svelte:head>
 
 <svelte:window onclick={closeMenuOnOutside} />
+<!-- strips the thousands commas from copied number cells, in every tab -->
+<svelte:document oncopy={onSheetCopy} />
 
 {#if loadError}
 	<div class="error-screen">
@@ -99,7 +105,16 @@
 			<AdminAnalysisView hierarchy={data.hierarchy} store2019={data.stores.admin2019} store2024={data.stores.admin2024} />
 		</div>
 		<div class="tab-panel" class:tab-panel-hidden={activeTab !== 6}>
-			<RankingView hierarchy={data.hierarchy} store={data.stores.party2024} />
+			<RankingView hierarchy={data.hierarchy} store={data.stores.party2019} otherStore={data.stores.party2024} year="2019" expense={data.expense} seats={data.seats} />
+		</div>
+		<div class="tab-panel" class:tab-panel-hidden={activeTab !== 7}>
+			<RankingView hierarchy={data.hierarchy} store={data.stores.party2024} otherStore={data.stores.party2019} year="2024" expense={data.expense} seats={data.seats} />
+		</div>
+		<div class="tab-panel" class:tab-panel-hidden={activeTab !== 8}>
+			<RankCompareView hierarchy={data.hierarchy} store2019={data.stores.party2019} store2024={data.stores.party2024} expense={data.expense} seats={data.seats} />
 		</div>
 	</div>
+	{#if $toast}
+		<div class="toast" class:error={!$toast.ok} role="status" aria-live="polite">{$toast.text}</div>
+	{/if}
 {/if}

@@ -22,7 +22,7 @@
 	import PanelHeader from "../components/PanelHeader.svelte";
 	import ValidationLog from "../components/ValidationLog.svelte";
 	import { drillInto, missingSelectionMessage, type Selection } from "../levelNav";
-	import { saveCsv } from "../api";
+	import { copyTsv, tableToTsv, tsv } from "../copy";
 	import { untrack } from "svelte";
 	import { showSidebar, showSummaryPanel, showValidationLog } from "../stores/appStore";
 
@@ -193,18 +193,27 @@
 		}
 	}
 
-	async function exportCsv() {
-		if (!compareRows.length) return;
-		const headers = columns.map((c) => c.label);
-		const dataRows: (string | number | null)[][] = compareRows.map((r) => [
-			r.code,
-			r.name,
-			r.v19 === "NC" ? "NC" : r.v19,
-			r.v24 === "NC" ? "NC" : r.v24,
-			r.selisih,
-			r.persen,
-		]);
-		await saveCsv(headers, dataRows, `dpr_ri_analisa_${partyName || "partai"}.csv`);
+	// "Salin tabel": the main table as shown (incl. the TOTAL row) as tab-separated text.
+	function copyTable() {
+		if (rows.length) copyTsv(tableToTsv(columns, rows), `Analisa ${partyName || "partai"}`);
+	}
+
+	// "Salin" on the summary panel: the arrow chart's data (child regions of the selected row).
+	function copyArrow() {
+		if (!selectedRow || !arrowEntries.length) return;
+		const raw = (v: CellValue) => (v === "NC" ? "NC" : v === null ? "" : Math.trunc(v));
+		const nextName = nextLevel ? CHILD_LABEL[nextLevel] : "Daerah";
+		copyTsv(
+			tsv([
+				[`${partyName}: ${selectedRow.code} — ${selectedRow.name}`],
+				[nextName, "Suara 2019", "Suara 2024", "Selisih", "% Perubahan"],
+				...arrowEntries.map((e) => {
+					const { delta, pct } = computeDelta(e.v19, e.v24);
+					return [e.name, raw(e.v19), raw(e.v24), delta === null ? "" : Math.trunc(delta), pct === null ? "" : `${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%`];
+				}),
+			]),
+			"Data grafik",
+		);
 	}
 </script>
 
@@ -219,7 +228,7 @@
 				{/each}
 			</select>
 		</label>
-		<button onclick={exportCsv}>Ekspor CSV...</button>
+		<button onclick={copyTable} disabled={!rows.length}>Salin tabel</button>
 	</LevelControls>
 	<div class="info-line">{infoText}</div>
 	<div class="body-split">
@@ -228,7 +237,7 @@
 			<div class="sidebar-pane">
 				{#if $showSummaryPanel}
 					<div class="sidebar-section">
-						<PanelHeader title="Ringkasan Daerah Terpilih" onClose={() => showSummaryPanel.set(false)} />
+						<PanelHeader title="Ringkasan Daerah Terpilih" onClose={() => showSummaryPanel.set(false)} onCopy={selectedRow && arrowEntries.length ? copyArrow : undefined} />
 						<div>
 							<strong>
 								{selectedRow ? `${selectedRow.code} — ${selectedRow.name}` : "Tidak ada daerah yang dipilih"}

@@ -1,7 +1,8 @@
 // Browser-side replacements for what the desktop apps get from the OS:
 // loading the data (one pre-built JSON file instead of ~60MB of CSV read from
-// disk), saving files (a browser download instead of a native "save as"
-// dialog) and the clipboard. Works in desktop Safari/Chrome/Firefox and iPadOS
+// disk), saving the validation log (a browser download instead of a native
+// "save as" dialog) and the clipboard. There is deliberately no CSV export:
+// every table has a "Salin" button that pastes straight into Excel/Sheets. Works in desktop Safari/Chrome/Firefox and iPadOS
 // Safari.
 import { base } from "$app/paths";
 import type { AppDataBundle } from "../../shared/types";
@@ -10,18 +11,6 @@ export async function loadAppData(): Promise<AppDataBundle> {
 	const res = await fetch(`${base}/data/app-data.json`);
 	if (!res.ok) throw new Error(`Gagal mengunduh data (HTTP ${res.status}). Coba muat ulang halaman.`);
 	return (await res.json()) as AppDataBundle;
-}
-
-function csvField(v: string | number | null): string {
-	if (v === null || v === undefined) return "";
-	const s = String(v);
-	return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
-
-export function toCsv(headers: string[], rows: (string | number | null)[][]): string {
-	const lines = [headers.map(csvField).join(",")];
-	for (const row of rows) lines.push(row.map(csvField).join(","));
-	return lines.join("\r\n") + "\r\n";
 }
 
 function download(content: string, filename: string, mime: string) {
@@ -33,12 +22,6 @@ function download(content: string, filename: string, mime: string) {
 	a.click();
 	a.remove();
 	setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
-
-// "Ekspor CSV..." - the BOM makes Excel read the file as UTF-8 (otherwise
-// non-ASCII characters such as the breadcrumb separator come out garbled).
-export function saveCsv(headers: string[], rows: (string | number | null)[][], filename: string) {
-	download("﻿" + toCsv(headers, rows), filename, "text/csv;charset=utf-8");
 }
 
 // "Simpan Log..."

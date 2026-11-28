@@ -1,0 +1,15 @@
+level,code,bps_name,note
+prov,19,KEP. BANGKA BELITUNG,BPS abbreviates Kepulauan
+kab,3101,Kep. Seribu,hierarchy: ADM. KEP. SERIBU
+kab,3171,Kota Jakarta Pusat,hierarchy: KOTA ADM. JAKARTA PUSAT
+kab,3172,Kota Jakarta Utara,hierarchy: KOTA ADM. JAKARTA UTARA
+kab,3173,Kota Jakarta Barat,hierarchy: KOTA ADM. JAKARTA BARAT
+kab,3174,Kota Jakarta Selatan,hierarchy: KOTA ADM. JAKARTA SELATAN
+kab,3175,Kota Jakarta Timur,hierarchy: KOTA ADM. JAKARTA TIMUR
+kab,8103,Maluku Tenggara Barat / Kepulauan Tanimbar,hierarchy: KEPULAUAN TANIMBAR
+kab,9502,Pegunungan Bintang,hierarchy: KAB PEGUNUNGAN BINTANG
+kab,7601,Mamuju Utara / Pasangkayu,hierarchy: PASANGKAYU
+kab,7371,Kota Makasar,BPS spells it with one s; hierarchy: KOTA MAKASSAR
+kab,7109,Siau Tagulandang Biaro,hierarchy: KEP. SIAU TAGULANDANG BIARO
+kab,1277,Kota Padangsidimpuan,hierarchy: KOTA PADANG SIDEMPUAN
+kab,1212,Toba Samosir / Toba,hierarchy: TOBA

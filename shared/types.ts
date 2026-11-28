@@ -73,6 +73,39 @@ export interface HierarchyBundle {
 	kecByKab: Record<string, string[]>;
 }
 
+// BPS "Pengeluaran per Kapita Disesuaikan" joined to the hierarchy by code (see
+// data-build/expense.ts). Values are in ribu rupiah per person per YEAR; a code
+// that is absent has no figure for that year.
+export interface ExpenseYear {
+	prov: Record<string, number>; // prov_code -> value (shared by every dapil of the province)
+	kab: Record<string, number>; // kab_code -> value
+}
+
+export interface ExpenseBundle {
+	unit: string;
+	source: string;
+	y2019: ExpenseYear;
+	y2024: ExpenseYear;
+}
+
+// DPR RI seats won ("kursi caleg" - one seat per elected caleg) per dapil, per
+// year, keyed by dapil_id (see data-build/seats.ts). byParty is keyed by the
+// year's own KPU party number and leaves out parties with no seat there. A dapil
+// that is absent has no seat data for that year (the four new Papua provinces in 2019).
+export interface DapilSeats {
+	total: number;
+	byParty: Record<string, number>;
+}
+
+export interface SeatsBundle {
+	source: string;
+	y2019: Record<string, DapilSeats>;
+	y2024: Record<string, DapilSeats>;
+	// dapil_id -> caveat shown on that dapil's card: its 2019 seats belong to the
+	// province as it was before the 2022 Papua split, not to today's dapil.
+	notes2019?: Record<string, string>;
+}
+
 export interface AppDataBundle {
 	hierarchy: HierarchyBundle;
 	stores: {
@@ -81,6 +114,8 @@ export interface AppDataBundle {
 		admin2019: StoreBundle;
 		admin2024: StoreBundle;
 	};
+	expense?: ExpenseBundle;
+	seats?: SeatsBundle;
 	// Written by scripts/build-data.ts.
 	meta?: { generatedAt: string };
 }

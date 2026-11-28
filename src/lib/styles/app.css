@@ -682,3 +682,176 @@ button.toggle-active {
 		white-space: normal;
 	}
 }
+
+.panel-header-actions {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	margin-bottom: 4px;
+}
+
+.panel-copy {
+	padding: 1px 9px;
+	font-size: 12px;
+}
+
+/* Copy confirmation toast (shown by copyTsv in copy.ts) */
+.toast {
+	position: fixed;
+	left: 50%;
+	bottom: calc(18px + env(safe-area-inset-bottom));
+	transform: translateX(-50%);
+	z-index: 100;
+	max-width: min(92vw, 640px);
+	padding: 9px 16px;
+	border-radius: 6px;
+	background: var(--accent);
+	color: #fff;
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+	pointer-events: none;
+	text-align: center;
+}
+
+.toast.error {
+	background: #b00020;
+}
+
+/* ---- Ranking tabs (Analisis Ranking Partai 2019 / 2024 / combined) ---- */
+.rank-scroll {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	margin: 4px 10px 10px;
+	padding: 8px;
+	border: 1px solid var(--border);
+	background: var(--panel-bg);
+	-webkit-overflow-scrolling: touch;
+}
+
+.rank-top {
+	margin-bottom: 2px;
+}
+
+.kab-group {
+	margin-top: 14px;
+}
+
+.kec-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+	gap: 8px;
+	margin: 8px 0 0 14px;
+}
+
+.kec-grid.wide {
+	grid-template-columns: repeat(auto-fill, minmax(640px, 1fr));
+}
+
+.table-scroll {
+	margin: 0 8px;
+	overflow-x: auto;
+}
+
+.rank-table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.rank-table th {
+	background: var(--tab-bg);
+	padding: 3px 4px;
+	text-align: left;
+	font-weight: 600;
+	font-size: 12px;
+	border-bottom: 1px solid var(--border);
+}
+
+.rank-table td {
+	padding: 3px 4px;
+	border-bottom: 1px solid var(--row-border);
+}
+
+.rank-table td.party,
+.rank-table th.party {
+	white-space: nowrap; /* keep "Partai Demokrat" on one line */
+}
+
+.rank-table .num {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.rank-table .c {
+	text-align: center;
+	width: 4em;
+	white-space: nowrap;
+}
+
+.rank-table tr.sel td {
+	background: var(--rank-sel-bg);
+	font-weight: 700;
+}
+
+.rank-table tr.gap td {
+	text-align: center;
+	color: var(--text-dim);
+	padding: 0 6px;
+	line-height: 1;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+/* column headings may wrap onto two lines ("Peringkat 2024"); cell values never do */
+.rank-table th.num,
+.rank-table th.c {
+	white-space: normal;
+	line-height: 1.2;
+	vertical-align: bottom;
+}
+
+.rank-table .pos {
+	color: var(--log-ok);
+}
+
+.rank-table .neg {
+	color: var(--log-error);
+}
+
+.rank-table .nc {
+	color: var(--text-dim);
+}
+
+.rank-table th.grp {
+	text-align: center;
+	border-left: 1px solid var(--border);
+}
+
+.rank-table td.grp-start,
+.rank-table th.grp-start {
+	border-left: 1px solid var(--border);
+}
+
+.arrow-block {
+	margin: 8px 8px 2px;
+}
+
+.arrow-block-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: 4px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--text-dim);
+}
+
+.arrow-block-head button {
+	padding: 1px 9px;
+	font-size: 12px;
+}
+
+.arrow-block .arrow-wrap {
+	margin: 0;
+}

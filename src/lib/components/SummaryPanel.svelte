@@ -5,6 +5,7 @@
 	// drill button (hidden at the deepest level, kabkota).
 	import { CHILD_LABEL, DRILL_NEXT } from "../../../shared/partyConfig";
 	import type { LevelKey, StoreBundle, ViewRow } from "../../../shared/types";
+	import { copyTsv, tsv } from "../copy";
 	import PanelHeader from "./PanelHeader.svelte";
 
 	let {
@@ -31,10 +32,16 @@
 	});
 
 	const nextLevel = $derived(DRILL_NEXT[level]);
+
+	function copySummary() {
+		if (!selectedRow) return;
+		const rows = entries.map((e) => [e.name, Math.trunc(e.value), selectedRow.total ? `${((e.value / selectedRow.total) * 100).toFixed(1)}%` : ""]);
+		copyTsv(tsv([[`${selectedRow.code} — ${selectedRow.name}`], ["Partai", "Suara", "%"], ...rows]), "Ringkasan daerah");
+	}
 </script>
 
 <div class="sidebar-section">
-	<PanelHeader title="Ringkasan Daerah Terpilih" {onClose} />
+	<PanelHeader title="Ringkasan Daerah Terpilih" {onClose} onCopy={selectedRow ? copySummary : undefined} />
 	<div>
 		<strong>{selectedRow ? `${selectedRow.code} — ${selectedRow.name}` : "Tidak ada daerah yang dipilih"}</strong>
 	</div>

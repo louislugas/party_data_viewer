@@ -11,7 +11,7 @@
 	import LevelControls from "../components/LevelControls.svelte";
 	import ValidationLog from "../components/ValidationLog.svelte";
 	import { drillInto, missingSelectionMessage, type Selection } from "../levelNav";
-	import { saveCsv } from "../api";
+	import { copyTsv, tableToTsv } from "../copy";
 	import { untrack } from "svelte";
 	import { showSidebar, showValidationLog } from "../stores/appStore";
 
@@ -153,24 +153,16 @@
 		selection = drillInto(selection, row.key);
 	}
 
-	async function exportCsv() {
-		if (!compareRows.length) return;
-		const headers = allColumns.map((c) => c.label);
-		const dataRows: (string | number | null)[][] = compareRows.map((r) => {
-			const cells: (string | number | null)[] = [r.code, r.name];
-			for (const [key] of ADMIN_ANALYSIS_METRICS) {
-				const m = r.metrics[key];
-				cells.push(m.v19, m.v24, m.selisih, m.persen);
-			}
-			return cells;
-		});
-		await saveCsv(headers, dataRows, "dpr_ri_analisa_data_admin.csv");
+	// "Salin tabel": the visible columns (see the column-group buttons) as shown, incl. the
+	// TOTAL row, as tab-separated text.
+	function copyTable() {
+		if (rows.length) copyTsv(tableToTsv(columns, rows), "Analisa Data Admin");
 	}
 </script>
 
 <div class="tab-body">
 	<LevelControls {hierarchy} bind:selection>
-		<button onclick={exportCsv}>Ekspor CSV...</button>
+		<button onclick={copyTable} disabled={!rows.length}>Salin tabel</button>
 	</LevelControls>
 	<div class="column-group-bar">
 		<span>Kelompok kolom:</span>
